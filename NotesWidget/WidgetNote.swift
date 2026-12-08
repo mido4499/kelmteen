@@ -15,6 +15,9 @@ struct WidgetNote: Codable, Hashable {
     let senderColor: String
     let sentAt: Date
     let expiresAt: Date
+    /// The sender's account ID, so tapping the note can open Write with them selected.
+    /// Missing in notes saved by older versions.
+    var senderID: String? = nil
 
     var color: Color {
         switch senderColor {
@@ -26,14 +29,26 @@ struct WidgetNote: Codable, Hashable {
 
     /// "6 min. ago", as in the design.
     func sentDescription(relativeTo date: Date) -> String {
-        guard date.timeIntervalSince(sentAt) >= 60 else { return String(localized: "Just now") }
+        guard date.timeIntervalSince(sentAt) >= 60 else { return WidgetLanguage.string("Just now") }
         let formatter = RelativeDateTimeFormatter()
+        formatter.locale = WidgetLanguage.current.locale
         formatter.unitsStyle = .short
         return formatter.localizedString(for: sentAt, relativeTo: date)
     }
 
     var senderFirstName: String {
         senderName.split(separator: " ").first.map(String.init) ?? senderName
+    }
+
+    /// Opens the app on Write with this note's sender as the recipient.
+    var replyURL: URL? {
+        var components = URLComponents()
+        components.scheme = "kelmteen"
+        components.host = "compose"
+        if let senderID {
+            components.queryItems = [URLQueryItem(name: "to", value: senderID)]
+        }
+        return components.url
     }
 }
 
@@ -47,21 +62,26 @@ enum WidgetNoteStore {
     private static let projectURL = URL(string: "https://slwarapujtjzjtlhdciw.supabase.co")!
     private static let publishableKey = "sb_publishable_OuSLIA4YfvWOaI8B1T-fFw__2cY17Mm"
 
-    /// The most recent unexpired note the user received.
-    static func latestNote(at date: Date = .now) -> WidgetNote? {
+    /// The unexpired notes saved last, newest first.
+    static func savedNotes(at date: Date = .now) -> [WidgetNote] {
         guard let data = UserDefaults(suiteName: appGroup)?.data(forKey: notesKey),
-              let notes = try? JSONDecoder().decode([WidgetNote].self, from: data) else { return nil }
+              let notes = try? JSONDecoder().decode([WidgetNote].self, from: data) else { return [] }
         return notes
             .filter { $0.expiresAt > date }
-            .max { $0.sentAt < $1.sentAt }
+            .sorted { $0.sentAt > $1.sentAt }
     }
 
-    /// Loads the user's notes from the server, saves them for next time, and returns the
-    /// newest. Falls back to the last saved notes when offline or signed out.
-    static func fetchLatestNote(at date: Date = .now) async -> WidgetNote? {
+    /// The most recent unexpired note the user received.
+    static func latestNote(at date: Date = .now) -> WidgetNote? {
+        savedNotes(at: date).first
+    }
+
+    /// Loads the user's notes from the server, saves them for next time, and returns them
+    /// newest first. Falls back to the last saved notes when offline or signed out.
+    static func fetchNotes(at date: Date = .now) async -> [WidgetNote] {
         guard let defaults = UserDefaults(suiteName: appGroup),
               let secret = defaults.string(forKey: widgetSecretKey) else {
-            return latestNote(at: date)
+            return savedNotes(at: date)
         }
         do {
             let data = try await callServer("widget_notes", body: ["secret": secret])
@@ -70,7 +90,40 @@ enum WidgetNoteStore {
         } catch {
             // Keep showing whatever was saved last.
         }
-        return latestNote(at: date)
+        return savedNotes(at: date)
+    }
+
+    // MARK: Flipping between notes
+
+    private static let flipIndexKey = "flipIndex"
+    private static let flipNewestKey = "flipNewest"
+    private static let flipPendingKey = "flipPending"
+
+    /// Moves to the next note; called from the widget's arrow (see `ShowNextNoteIntent`).
+    static func advanceFlip() {
+        guard let defaults = UserDefaults(suiteName: appGroup) else { return }
+        defaults.set(defaults.integer(forKey: flipIndexKey) + 1, forKey: flipIndexKey)
+        // The reload that follows a flip can use the saved notes instead of the network.
+        defaults.set(true, forKey: flipPendingKey)
+    }
+
+    /// Whether this reload comes from a flip (and clears the flag).
+    static func consumeFlip() -> Bool {
+        guard let defaults = UserDefaults(suiteName: appGroup) else { return false }
+        let isFlip = defaults.bool(forKey: flipPendingKey)
+        defaults.set(false, forKey: flipPendingKey)
+        return isFlip
+    }
+
+    /// Which note to show. Flipping cycles through them; a new note arriving jumps back to it.
+    static func shownIndex(in notes: [WidgetNote]) -> Int {
+        guard notes.count > 1, let defaults = UserDefaults(suiteName: appGroup) else { return 0 }
+        let newest = notes[0].sentAt.timeIntervalSince1970
+        if defaults.double(forKey: flipNewestKey) != newest {
+            defaults.set(newest, forKey: flipNewestKey)
+            defaults.set(0, forKey: flipIndexKey)
+        }
+        return defaults.integer(forKey: flipIndexKey) % notes.count
     }
 
     /// Reports a new push token to the server so note pushes reach this widget.
@@ -98,6 +151,8 @@ enum WidgetNoteStore {
 /// A row from the server's `widget_notes` function. Times are seconds since 1970.
 private struct ServerNote: Decodable {
     let noteText: String
+    /// Optional until the server's `widget_notes` includes it everywhere.
+    let senderID: String?
     let senderName: String
     let senderColor: String
     let sentAt: Double
@@ -105,6 +160,7 @@ private struct ServerNote: Decodable {
 
     enum CodingKeys: String, CodingKey {
         case noteText = "note_text"
+        case senderID = "sender_id"
         case senderName = "sender_name"
         case senderColor = "sender_color"
         case sentAt = "sent_at"
@@ -124,7 +180,8 @@ private struct ServerNote: Decodable {
             senderInitials: initials,
             senderColor: senderColor,
             sentAt: Date(timeIntervalSince1970: sentAt),
-            expiresAt: Date(timeIntervalSince1970: expiresAt)
+            expiresAt: Date(timeIntervalSince1970: expiresAt),
+            senderID: senderID
         )
     }
 }

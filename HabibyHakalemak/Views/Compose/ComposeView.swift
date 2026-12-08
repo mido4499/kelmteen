@@ -155,7 +155,7 @@ struct ComposeView: View {
             model.selectedTab = .friends
         } catch {
             // Keep the text so nothing is lost.
-            sendErrorMessage = String(localized: "Check your connection and try again.")
+            sendErrorMessage = String(appLocalized: "Check your connection and try again.")
         }
     }
 }

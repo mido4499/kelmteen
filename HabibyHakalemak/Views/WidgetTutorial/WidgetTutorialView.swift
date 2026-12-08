@@ -105,7 +105,7 @@ struct WidgetTutorialView: View {
     private var buttons: some View {
         VStack(spacing: 14) {
             if isWidgetAdded {
-                Button("Continue", action: onFinish)
+                Button("Continue") { onFinish() }
                     .buttonStyle(PillButtonStyle())
             } else {
                 if TutorialPlayback.isSupported {
@@ -122,7 +122,7 @@ struct WidgetTutorialView: View {
                         .foregroundStyle(Color.ink.opacity(0.6))
                         .multilineTextAlignment(.center)
                 }
-                Button("Later", action: onFinish)
+                Button("Later") { onFinish() }
                     .font(.headline)
                     .foregroundStyle(Color.ink.opacity(0.7))
             }

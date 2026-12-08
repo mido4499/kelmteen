@@ -8,6 +8,9 @@ import SwiftUI
 struct MainTabView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.displayScale) private var displayScale
+    /// The widget tutorial shows once per install, right after the first sign-in.
+    @AppStorage("hasSeenWidgetTutorial") private var hasSeenWidgetTutorial = false
+    @State private var isShowingWidgetTutorial = false
 
     var body: some View {
         @Bindable var model = model
@@ -26,6 +29,21 @@ struct MainTabView: View {
                 } icon: {
                     meIcon
                 }
+            }
+        }
+        .task {
+            // Skip it if the phone already has a Kelmteen widget (e.g. a returning user).
+            guard !hasSeenWidgetTutorial else { return }
+            if await WidgetTutorialView.isWidgetInstalled() {
+                hasSeenWidgetTutorial = true
+            } else {
+                isShowingWidgetTutorial = true
+            }
+        }
+        .fullScreenCover(isPresented: $isShowingWidgetTutorial) {
+            WidgetTutorialView {
+                hasSeenWidgetTutorial = true
+                isShowingWidgetTutorial = false
             }
         }
     }

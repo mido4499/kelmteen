@@ -3,7 +3,6 @@
 //  Kelmteen
 //
 
-import CryptoKit
 import Foundation
 import Supabase
 
@@ -41,6 +40,22 @@ struct KelmteenAPI {
     func verify(code: String, phone: String) async throws -> Person? {
         try await client.auth.verifyOTP(phone: phone, token: code, type: .sms)
         return try await currentProfile()
+    }
+
+    /// Starts changing the signed-in user's number: Supabase texts a code to the new number.
+    func requestPhoneChange(to phone: String) async throws {
+        _ = try await client.auth.update(user: UserAttributes(phone: phone))
+    }
+
+    /// Confirms the new number with the texted code, then copies it into the profile so
+    /// friends find the user by it. Returns the updated profile.
+    func confirmPhoneChange(phone: String, code: String) async throws -> Person {
+        try await client.auth.verifyOTP(phone: phone, token: code, type: .phoneChange)
+        let profile: ProfileRecord = try await client
+            .rpc("sync_profile_phone")
+            .execute()
+            .value
+        return profile.person
     }
 
     /// The signed-in user's profile from a saved session, if there is one.
@@ -97,6 +112,19 @@ struct KelmteenAPI {
             _ = try? await client.storage.from("avatars").remove(paths: [oldPath])
         }
         return path
+    }
+
+    /// Clears the user's profile photo and deletes its file.
+    func removeProfilePhoto(_ path: String?) async throws {
+        guard let userID = client.auth.currentUser?.id else { throw URLError(.userAuthenticationRequired) }
+        try await client
+            .from("profiles")
+            .update(["photo_path": AnyJSON.null])
+            .eq("id", value: userID)
+            .execute()
+        if let path {
+            _ = try? await client.storage.from("avatars").remove(paths: [path])
+        }
     }
 
     // MARK: Friends
@@ -394,35 +422,5 @@ nonisolated private struct ContactMatchRecord: Decodable, Sendable {
 
     @MainActor var person: Person {
         Person(id: id, name: name, phone: "", color: PaletteColor(rawValue: color) ?? .sky, photoPath: photoPath)
-    }
-}
-
-nonisolated enum PhoneNumber {
-    /// Converts what the user typed into E.164 (e.g. "+201001234567"). Numbers without a
-    /// country code are treated as Egyptian. Returns nil if it doesn't look like a number.
-    ///
-    /// This is deliberately simple: foreign numbers saved without a country code will be
-    /// misread as Egyptian. A full parser (e.g. PhoneNumberKit) would fix that.
-    static func e164(from input: String) -> String? {
-        // Converts Arabic-Indic digits ("٠١٠٠") to ASCII so hashes match the server's.
-        var digits = input.compactMap(\.wholeNumberValue).map(String.init).joined()
-        if input.trimmingCharacters(in: .whitespaces).hasPrefix("+") {
-            // Already international.
-        } else if digits.hasPrefix("00") {
-            digits.removeFirst(2)
-        } else if digits.hasPrefix("0") {
-            digits = "20" + digits.dropFirst()
-        } else if !digits.hasPrefix("20") {
-            digits = "20" + digits
-        }
-        guard (8...15).contains(digits.count) else { return nil }
-        return "+" + digits
-    }
-
-    /// Hex SHA-256 of an E.164 number. Must match how the server hashes `profiles.phone`.
-    static func hash(_ e164: String) -> String {
-        SHA256.hash(data: Data(e164.utf8))
-            .map { String(format: "%02x", $0) }
-            .joined()
     }
 }

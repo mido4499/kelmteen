@@ -10,11 +10,17 @@ import PhotosUI
 struct AccountView: View {
     @Environment(AppModel.self) private var model
     @State private var isConfirmingSignOut = false
+    @State private var isShowingPhotoPicker = false
     @State private var photoSelection: PhotosPickerItem?
+    @State private var croppingPhoto: CroppingPhoto?
     @State private var photoErrorMessage: String?
     @State private var isConfirmingDeletion = false
     @State private var isDeleting = false
     @State private var deletionErrorMessage: String?
+    @State private var isShowingWidgetTutorial = false
+    @State private var isShowingSupportEmail = false
+    @Environment(\.openURL) private var openURL
+    @AppStorage(AppLanguage.storageKey, store: AppLanguage.store) private var language: AppLanguage = .arabic
 
     var body: some View {
         @Bindable var model = model
@@ -24,7 +30,16 @@ struct AccountView: View {
                     Section {
                         HStack(spacing: 16) {
                             // Tapping the avatar is the only way to change the photo.
-                            PhotosPicker(selection: $photoSelection, matching: .images) {
+                            Menu {
+                                Button("Choose from Photos", systemImage: "photo.on.rectangle") {
+                                    isShowingPhotoPicker = true
+                                }
+                                if user.hasPhoto {
+                                    Button("Remove Photo", systemImage: "trash", role: .destructive) {
+                                        Task { await removePhoto() }
+                                    }
+                                }
+                            } label: {
                                 AvatarView(person: user, size: 64)
                                     .overlay(alignment: .bottomTrailing) {
                                         Image(systemName: "pencil")
@@ -55,21 +70,61 @@ struct AccountView: View {
                     .accountRowStyle()
                 }
 
+                // Preferences
                 Section {
+                    SectionGap()
                     // Notes always reach the widget; this only controls the extra notification.
                     Toggle(isOn: $model.notificationsEnabled) {
                         AccountRow(title: "Notifications", systemImage: "bell.fill")
                     }
-                    NavigationLink { EditPhoneView() } label: {
-                        AccountRow(title: "Edit phone number", systemImage: "phone.fill")
+                    // iOS relaunches the app in the new language, which is the only way every
+                    // part of the app (back arrow, swipe-back, tab bar) switches correctly.
+                    Button {
+                        if let settings = URL(string: UIApplication.openSettingsURLString) {
+                            openURL(settings)
+                        }
+                    } label: {
+                        HStack {
+                            AccountRow(title: "Language", systemImage: "globe")
+                            Spacer()
+                            Text(verbatim: language.nativeName)
+                                .foregroundStyle(Color.ink.opacity(0.6))
+                            Image(systemName: "arrow.up.forward.app")
+                                .foregroundStyle(Color.ink.opacity(0.5))
+                        }
                     }
+                    .accessibilityHint(Text("Opens Settings, where you can change the app's language"))
+                    Button { isShowingWidgetTutorial = true } label: {
+                        AccountRow(title: "Add the Widget", systemImage: "widget.small.badge.plus")
+                    }
+                }
+                .accountRowStyle()
+
+                // Your account
+                Section {
+                    SectionGap()
                     NavigationLink { EditNameView() } label: {
                         AccountRow(title: "Edit name", systemImage: "textformat")
+                    }
+                    NavigationLink { EditPhoneView() } label: {
+                        AccountRow(title: "Edit phone number", systemImage: "phone.fill")
                     }
                     NavigationLink { BlockedUsersView() } label: {
                         AccountRow(title: "Blocked", systemImage: "nosign")
                     }
-                    Link(destination: KelmteenAPI.supportURL) {
+                }
+                .accountRowStyle()
+
+                // Help and legal
+                Section {
+                    SectionGap()
+                    Button {
+                        // Opens the mail app; without one (e.g. the Simulator, or Mail deleted)
+                        // show the address so people can still reach us.
+                        openURL(KelmteenAPI.supportURL) { accepted in
+                            if !accepted { isShowingSupportEmail = true }
+                        }
+                    } label: {
                         AccountRow(title: "Contact Us", systemImage: "envelope.fill")
                     }
                     Link(destination: KelmteenAPI.termsURL) {
@@ -78,16 +133,11 @@ struct AccountView: View {
                     Link(destination: KelmteenAPI.privacyURL) {
                         AccountRow(title: "Privacy Policy", systemImage: "hand.raised.fill")
                     }
-                } header: {
-                    Text("General")
-                        .font(.title3)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Color.ink)
-                        .textCase(nil)
                 }
                 .accountRowStyle()
 
                 Section {
+                    SectionGap()
                     Button(role: .destructive) {
                         isConfirmingDeletion = true
                     } label: {
@@ -106,17 +156,46 @@ struct AccountView: View {
                 .accountRowStyle()
             }
             .listStyle(.plain)
+            // Lets the gaps between groups be shorter than a normal row.
+            .environment(\.defaultMinListRowHeight, 0)
             .scrollContentBackground(.hidden)
             .background(model.accountColor.ignoresSafeArea())
             .navigationTitle("My Account")
+            // Photos only (Live Photos are fine; their still image is used), never videos.
+            .photosPicker(
+                isPresented: $isShowingPhotoPicker,
+                selection: $photoSelection,
+                matching: .all(of: [.images, .not(.videos)])
+            )
             .task(id: photoSelection) {
-                guard let photoSelection,
-                      let data = try? await photoSelection.loadTransferable(type: Data.self) else { return }
-                do {
-                    try await model.setProfilePhoto(data)
-                } catch {
-                    photoErrorMessage = error.userFacingMessage
+                guard let selection = photoSelection else { return }
+                // Cleared so picking the same photo again still opens the crop screen.
+                photoSelection = nil
+                // The picker's People collections show videos despite the filter. Live Photos
+                // also include a video, but they have an image too, so they're still allowed.
+                let types = selection.supportedContentTypes
+                if !types.contains(where: { $0.conforms(to: .image) }),
+                   types.contains(where: { $0.conforms(to: .movie) }) {
+                    photoErrorMessage = String(appLocalized: "Videos can't be used as a profile photo. Choose a photo instead.")
+                    return
                 }
+                guard let data = try? await selection.loadTransferable(type: PickedImageData.self),
+                      let image = await ProfilePhotoProcessing.pickedImage(from: data.data) else {
+                    photoErrorMessage = String(appLocalized: "This photo couldn't be opened. Try a different one.")
+                    return
+                }
+                croppingPhoto = CroppingPhoto(image: image)
+            }
+            .fullScreenCover(item: $croppingPhoto) { photo in
+                PhotoCropView(image: photo.image) { jpeg in
+                    Task { await setPhoto(jpeg) }
+                }
+            }
+            .alert("Contact Us", isPresented: $isShowingSupportEmail) {
+                Button("Copy Email") { UIPasteboard.general.string = KelmteenAPI.supportEmail }
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Email us at \(KelmteenAPI.supportEmail)")
             }
             .alert("Delete your account?", isPresented: $isConfirmingDeletion) {
                 Button("Cancel", role: .cancel) {}
@@ -155,6 +234,9 @@ struct AccountView: View {
                     }
                 }
             }
+            .fullScreenCover(isPresented: $isShowingWidgetTutorial) {
+                WidgetTutorialView { isShowingWidgetTutorial = false }
+            }
             .alert("Sign out?", isPresented: $isConfirmingSignOut) {
                 Button("Cancel", role: .cancel) {}
                 Button("Yes, Sign Out", role: .destructive) { model.signOut() }
@@ -172,8 +254,34 @@ extension AccountView {
         do {
             try await model.deleteAccount()
         } catch {
-            deletionErrorMessage = String(localized: "Please check your connection and try again. If it keeps failing, email us at \(KelmteenAPI.supportEmail).")
+            deletionErrorMessage = String(appLocalized: "Please check your connection and try again. If it keeps failing, email us at \(KelmteenAPI.supportEmail).")
         }
+    }
+
+    fileprivate func setPhoto(_ jpeg: Data) async {
+        do {
+            try await model.setProfilePhoto(jpeg)
+        } catch {
+            photoErrorMessage = error.userFacingMessage
+        }
+    }
+
+    fileprivate func removePhoto() async {
+        do {
+            try await model.removeProfilePhoto()
+        } catch {
+            photoErrorMessage = error.userFacingMessage
+        }
+    }
+}
+
+/// Empty space that separates groups of rows; the list itself has no section headers.
+private struct SectionGap: View {
+    var body: some View {
+        Color.clear
+            .frame(height: 20)
+            .listRowInsets(EdgeInsets())
+            .accessibilityHidden(true)
     }
 }
 
@@ -234,35 +342,122 @@ private struct EditNameView: View {
     }
 }
 
+/// Changes the user's number. Supabase texts a code to the new number, and the number
+/// only changes once that code is entered, so nobody can claim a number they don't have.
 private struct EditPhoneView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @State private var region = PhoneNumber.defaultRegion
     @State private var phone = ""
+    @State private var code = ""
+    /// The number (E.164) a code was sent to; nil until then.
+    @State private var pendingPhone: String?
+    @State private var isWorking = false
+    @State private var errorMessage: String?
+    @FocusState private var focusedField: Field?
+
+    private enum Field { case code }
+
+    // Codes go out by SMS, so only valid mobile numbers can be used.
+    private var newPhone: String? { PhoneNumber.e164(from: phone, region: region, requireMobile: true) }
 
     var body: some View {
         Form {
             Section {
-                TextField("Phone number", text: $phone)
-                    // Phone numbers always read left to right.
-                    .environment(\.layoutDirection, .leftToRight)
-                    .keyboardType(.phonePad)
-                    .textContentType(.telephoneNumber)
+                PhoneNumberField(region: $region, nationalNumber: $phone, focusesOnAppear: true)
+                    .disabled(pendingPhone != nil)
             } footer: {
-                Text("Friends find you by your phone number.")
+                Text("Friends find you by your phone number. We'll text a code to the new number to confirm it.")
+            }
+
+            if let pendingPhone {
+                Section {
+                    TextField("123456", text: $code)
+                        .environment(\.layoutDirection, .leftToRight)
+                        .keyboardType(.numberPad)
+                        .textContentType(.oneTimeCode)
+                        .focused($focusedField, equals: .code)
+                        .onChange(of: code) {
+                            code = String(code.westernDigits.filter { $0.isASCII && $0.isNumber }.prefix(6))
+                        }
+                } header: {
+                    Text("Enter the code")
+                } footer: {
+                    Text("Sent to \(pendingPhone.leftToRightIsolated).")
+                }
+
+                Section {
+                    Button("Use a different number") {
+                        self.pendingPhone = nil
+                        code = ""
+                        focusedField = nil
+                    }
+                }
             }
         }
         .accountFormStyle(model.accountColor)
         .navigationTitle("Phone Number")
-        .onAppear { phone = model.currentUser?.phone ?? "" }
+        .onAppear {
+            // Start from the current number, split into its country and national number.
+            if let current = model.currentUser?.phone, let parts = PhoneNumber.parts(of: current) {
+                region = parts.region
+                phone = parts.national
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save", systemImage: "checkmark") {
-                    model.updateCurrentUser { $0.phone = phone }
-                    dismiss()
+                if isWorking {
+                    ProgressView()
+                } else if pendingPhone == nil {
+                    Button("Send Code", systemImage: "paperplane.fill") {
+                        Task { await sendCode() }
+                    }
+                    .buttonStyle(.glassProminent)
+                    .disabled(newPhone == nil || newPhone == model.currentUser?.phone)
+                } else {
+                    Button("Verify", systemImage: "checkmark") {
+                        Task { await verify() }
+                    }
+                    .buttonStyle(.glassProminent)
+                    .disabled(code.count != 6)
                 }
-                .buttonStyle(.glassProminent)
-                .disabled(phone.filter(\.isNumber).count < 8)
             }
+        }
+        .alert(
+            "Couldn't Change Number",
+            isPresented: Binding(
+                get: { errorMessage != nil },
+                set: { if !$0 { errorMessage = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage ?? "")
+        }
+    }
+
+    private func sendCode() async {
+        guard let newPhone else { return }
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            try await model.requestPhoneChange(to: newPhone)
+            pendingPhone = newPhone
+            focusedField = .code
+        } catch {
+            errorMessage = error.userFacingMessage
+        }
+    }
+
+    private func verify() async {
+        guard let pendingPhone else { return }
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            try await model.confirmPhoneChange(phone: pendingPhone, code: code)
+            dismiss()
+        } catch {
+            errorMessage = error.userFacingMessage
         }
     }
 }

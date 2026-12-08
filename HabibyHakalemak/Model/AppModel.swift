@@ -109,7 +109,9 @@ struct Note: Identifiable, Hashable {
         let hours = Int(expiresAt.timeIntervalSinceNow / 3600)
         guard hours >= 1 else { return "Less than an hour left" }
         // The system formatter handles plurals in every language ("18 hours", "١٨ ساعة").
-        let duration = Duration.seconds(hours * 3600).formatted(.units(allowed: [.hours], width: .wide))
+        var style = Duration.UnitsFormatStyle(allowedUnits: [.hours], width: .wide)
+        style.locale = AppLanguage.current.locale
+        let duration = Duration.seconds(hours * 3600).formatted(style)
         return "\(duration) left"
     }
 }
@@ -240,8 +242,7 @@ final class AppModel {
 
     /// Shows the new photo right away, then uploads it so friends see it too. Restores the
     /// previous photo if the upload fails.
-    func setProfilePhoto(_ data: Data) async throws {
-        guard let jpeg = ProfilePhotoProcessing.avatarJPEG(from: data) else { return }
+    func setProfilePhoto(_ jpeg: Data) async throws {
         let previous = currentUser
         updateCurrentUser { $0.photoData = jpeg }
         do {
@@ -249,6 +250,25 @@ final class AppModel {
             updateCurrentUser { $0.photoPath = path }
         } catch {
             updateCurrentUser { $0.photoData = previous?.photoData }
+            throw error
+        }
+    }
+
+    /// Removes the photo right away, so the user's initials show again, then on the server.
+    /// Restores the photo if that fails.
+    func removeProfilePhoto() async throws {
+        guard let previous = currentUser, previous.hasPhoto else { return }
+        updateCurrentUser {
+            $0.photoData = nil
+            $0.photoPath = nil
+        }
+        do {
+            try await api.removeProfilePhoto(previous.photoPath)
+        } catch {
+            updateCurrentUser {
+                $0.photoData = previous.photoData
+                $0.photoPath = previous.photoPath
+            }
             throw error
         }
     }
@@ -278,6 +298,17 @@ final class AppModel {
         signOut()
     }
 
+    /// Texts a code to the new number (E.164). The number only changes once it's confirmed.
+    func requestPhoneChange(to phone: String) async throws {
+        try await api.requestPhoneChange(to: phone)
+    }
+
+    /// Confirms the new number with the code sent to it.
+    func confirmPhoneChange(phone: String, code: String) async throws {
+        let profile = try await api.confirmPhoneChange(phone: phone, code: code)
+        updateCurrentUser { $0.phone = profile.phone }
+    }
+
     func updateCurrentUser(_ update: (inout Person) -> Void) {
         guard var user = currentUser else { return }
         update(&user)
@@ -298,7 +329,8 @@ final class AppModel {
     /// Reads the address book and marks which contacts are on Kelmteen. Contacts on the app
     /// come first, then everyone else, each group in address book order.
     func loadContacts() async throws -> [ContactEntry] {
-        let deviceContacts = try await DeviceContacts.load()
+        let ownRegion = currentUser.flatMap { PhoneNumber.region(of: $0.phone) } ?? PhoneNumber.fallbackRegion
+        let deviceContacts = try await DeviceContacts.load(defaultRegion: ownRegion)
 
         // Only hashes leave the phone.
         var phoneForHash: [String: String] = [:]
@@ -326,7 +358,7 @@ final class AppModel {
     /// A WhatsApp link that opens a chat with the contact, prefilled with the user's invite link.
     func whatsAppInvite(for contact: ContactEntry) async throws -> URL {
         let inviteLink = try await api.createInvite(phone: contact.invitePhone)
-        let message = String(localized: "Add me on Kelmteen so we can send each other little notes 💌 \(inviteLink.absoluteString)")
+        let message = String(appLocalized: "Add me on Kelmteen so we can send each other little notes 💌 \(inviteLink.absoluteString)")
         // wa.me wants the number without the leading "+".
         var components = URLComponents(string: "https://wa.me/\(contact.invitePhone.dropFirst())")
         components?.queryItems = [URLQueryItem(name: "text", value: message)]
@@ -466,23 +498,33 @@ final class AppModel {
 
     // MARK: Notes
 
-    /// Whether a friend has a live note on the current user's widget. Received notes are only
-    /// ever shown on the widget, so the app just hints that one exists.
+    /// Whether a friend has a live note for the current user (marked on the friends list).
     func hasNote(from friend: Person) -> Bool {
         notes.contains { $0.senderID == friend.id && !$0.isExpired }
     }
 
-    /// The most recent unexpired note the current user sent to a friend.
-    func latestNote(to friend: Person) -> Note? {
-        guard let currentUser else { return nil }
-        return notes
-            .filter { $0.senderID == currentUser.id && $0.recipientID == friend.id && !$0.isExpired }
+    /// The current user's chat with a friend: the latest unexpired note each of them sent the
+    /// other, oldest first. Sending a note replaces your previous one, so there are at most two.
+    func conversation(with friend: Person) -> [Note] {
+        guard let currentUser else { return [] }
+        let latestReceived = latestNote(from: friend.id, to: currentUser.id)
+        let latestSent = latestNote(from: currentUser.id, to: friend.id)
+        return [latestReceived, latestSent]
+            .compactMap(\.self)
+            .sorted { $0.sentAt < $1.sentAt }
+    }
+
+    private func latestNote(from senderID: Person.ID, to recipientID: Person.ID) -> Note? {
+        notes
+            .filter { $0.senderID == senderID && $0.recipientID == recipientID && !$0.isExpired }
             .max { $0.sentAt < $1.sentAt }
     }
 
-    /// Sends a note through the server, which checks they're still friends.
+    /// Sends a note through the server, which checks they're still friends and replaces the
+    /// previous note to this friend.
     func send(_ text: String, to friend: Person) async throws {
         let note = try await api.sendNote(text, to: friend.id)
+        notes.removeAll { $0.senderID == note.senderID && $0.recipientID == friend.id }
         notes.append(note)
     }
 
@@ -525,6 +567,19 @@ final class AppModel {
     func startNote(to friend: Person) {
         selectedRecipientID = friend.id
         selectedTab = .write
+    }
+
+    /// Handles tapping a note on the widget (`kelmteen://compose?to=<sender ID>`): opens Write
+    /// with the note's sender as the recipient. Returns false for any other link.
+    func handleWidgetLink(_ url: URL) -> Bool {
+        guard url.scheme == "kelmteen", url.host() == "compose" else { return false }
+        let senderID = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems?.first { $0.name == "to" }?.value
+            .flatMap(UUID.init(uuidString:))
+        // Set even if friends haven't loaded yet; Write picks the sender once they do.
+        if let senderID { selectedRecipientID = senderID }
+        selectedTab = .write
+        return true
     }
 
     // MARK: Sample data

@@ -38,6 +38,7 @@ struct OnboardingView: View {
 
 private struct WelcomeView: View {
     let onGetStarted: () -> Void
+    @AppStorage(AppLanguage.storageKey, store: AppLanguage.store) private var language: AppLanguage = .arabic
 
     var body: some View {
         VStack(spacing: 32) {
@@ -71,6 +72,25 @@ private struct WelcomeView: View {
 
             Spacer()
 
+            // A personal note from the developer, shown only to people using the Arabic interface.
+            if language == .arabic {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "heart.fill")
+                        .foregroundStyle(Color.bubblegum)
+                        .accessibilityHidden(true)
+                    Text(verbatim: "الواجهة العربي هنا مش زي اي واجهة تانية. جربها ممكن تعجبك، انا عاملها بايدي والله")
+                        .multilineTextAlignment(.center)
+                        // Always show the whole message, even when the screen is short on space.
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.callout)
+                .foregroundStyle(Color.ink.opacity(0.75))
+                .frame(maxWidth: .infinity)
+                .transition(.opacity)
+
+                Spacer()
+            }
+
             VStack(spacing: 12) {
                 Button("Get Started", action: onGetStarted)
                     .buttonStyle(PillButtonStyle())
@@ -101,11 +121,12 @@ private struct WelcomeView: View {
 private struct PhoneStepView: View {
     let onContinue: (String) -> Void
     @Environment(AppModel.self) private var model
+    @State private var region = PhoneNumber.defaultRegion
     @State private var phone = ""
-    @FocusState private var isFocused: Bool
 
     var body: some View {
-        let e164 = PhoneNumber.e164(from: phone)
+        // Codes go out by SMS, so only valid mobile numbers can continue.
+        let e164 = PhoneNumber.e164(from: phone, region: region, requireMobile: true)
         OnboardingStep(
             title: "What's your number?",
             subtitle: "We'll text you a code to verify it.",
@@ -117,15 +138,9 @@ private struct PhoneStepView: View {
                 onContinue(e164)
             }
         ) {
-            TextField("+20 100 123 4567", text: $phone)
-                // Phone numbers always read left to right.
-                .environment(\.layoutDirection, .leftToRight)
-                .keyboardType(.phonePad)
-                .textContentType(.telephoneNumber)
-                .focused($isFocused)
+            PhoneNumberField(region: $region, nationalNumber: $phone, focusesOnAppear: true)
                 .onboardingField()
         }
-        .onAppear { isFocused = true }
     }
 }
 
@@ -155,7 +170,8 @@ private struct CodeStepView: View {
                 .focused($isFocused)
                 .onboardingField()
                 .onChange(of: code) {
-                    code = String(code.filter(\.isNumber).prefix(6))
+                    // Arabic keyboards type "١٢٣"; the server only accepts 0–9.
+                    code = String(code.westernDigits.filter { $0.isASCII && $0.isNumber }.prefix(6))
                 }
         }
         .onAppear { isFocused = true }
@@ -164,6 +180,7 @@ private struct CodeStepView: View {
 
 private struct NameStepView: View {
     @Environment(AppModel.self) private var model
+    @AppStorage(AppLanguage.storageKey, store: AppLanguage.store) private var language: AppLanguage = .arabic
     @State private var name = ""
     @FocusState private var isFocused: Bool
 
@@ -177,11 +194,25 @@ private struct NameStepView: View {
             isButtonEnabled: !trimmedName.isEmpty,
             action: { try await model.createProfile(name: trimmedName) }
         ) {
-            TextField("Your name", text: $name)
-                .textContentType(.name)
-                .submitLabel(.done)
-                .focused($isFocused)
-                .onboardingField()
+            VStack(alignment: .leading, spacing: 10) {
+                TextField("Your name", text: $name)
+                    .textContentType(.name)
+                    .submitLabel(.done)
+                    .focused($isFocused)
+                    .onboardingField()
+                // In the Arabic interface, nudge people to write their name in Arabic.
+                if language == .arabic {
+                    HStack(spacing: 6) {
+                        Image(systemName: "heart.fill")
+                            .foregroundStyle(Color.bubblegum)
+                            .accessibilityHidden(true)
+                        Text(verbatim: "اسمك هيبان احلى لو بالعربي!")
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(Color.ink.opacity(0.7))
+                    .padding(.horizontal, 6)
+                }
+            }
         }
         .onAppear { isFocused = true }
     }
@@ -269,4 +300,5 @@ private extension View {
 #Preview {
     OnboardingView()
         .environment(AppModel())
+        .appLanguage(.arabic)
 }

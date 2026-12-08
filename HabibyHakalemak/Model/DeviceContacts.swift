@@ -34,7 +34,9 @@ nonisolated enum DeviceContacts {
 
     /// Reads every contact that has at least one phone number. Runs off the main actor because
     /// enumerating a large address book blocks.
-    @concurrent static func load() async throws -> [DeviceContact] {
+    /// Numbers saved without a country code are read as being in `defaultRegion`
+    /// (the user's own country).
+    @concurrent static func load(defaultRegion: String) async throws -> [DeviceContact] {
         let request = CNContactFetchRequest(keysToFetch: [
             CNContactFormatter.descriptorForRequiredKeys(for: .fullName),
             CNContactPhoneNumbersKey as CNKeyDescriptor
@@ -45,7 +47,8 @@ nonisolated enum DeviceContacts {
         try CNContactStore().enumerateContacts(with: request) { contact, _ in
             var phones: [String] = []
             for number in contact.phoneNumbers {
-                if let phone = PhoneNumber.e164(from: number.value.stringValue), !phones.contains(phone) {
+                if let phone = PhoneNumber.e164(from: number.value.stringValue, region: defaultRegion),
+                   !phones.contains(phone) {
                     phones.append(phone)
                 }
             }

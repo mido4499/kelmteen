@@ -39,27 +39,23 @@ extension Error {
     /// Sign-in and phone verification errors, by Supabase's error code.
     private var authMessage: String? {
         guard let authError = self as? AuthError else { return nil }
-        let message: LocalizedStringResource? = switch authError.errorCode {
-        case .smsSendFailed:
-            "We couldn't text a code to this number. Check that it's a mobile number that can receive texts, then try again. If it keeps happening, contact us."
-        case .overSMSSendRateLimit:
-            "Too many codes were sent to this number. Wait a few minutes before asking for another one."
-        case .overRequestRateLimit:
-            "Too many tries. Wait a minute and try again."
-        case .otpExpired:
-            "That code is wrong or has expired. Check it, or go back to get a new code."
-        case .validationFailed:
-            "That phone number doesn't look right. Check the country and number, then try again."
-        case .phoneExists:
-            "This number is already used by another account."
-        case .phoneProviderDisabled, .signupDisabled:
-            "Signing up with a phone number isn't available right now. Please try again later."
-        case .userBanned:
-            "Your account is suspended."
-        default:
-            nil
-        }
-        return message.map { String(appLocalized: $0) + debugDetails }
+        return Self.authMessages
+            .first { $0.code == authError.errorCode }
+            .map { String(appLocalized: $0.message) + debugDetails }
+    }
+
+    private static var authMessages: [(code: ErrorCode, message: LocalizedStringResource)] {
+        [
+            (.smsSendFailed, "We couldn't text a code to this number. Check that it's a mobile number that can receive texts, then try again. If it keeps happening, contact us."),
+            (.overSMSSendRateLimit, "Too many codes were sent to this number. Wait a few minutes before asking for another one."),
+            (.overRequestRateLimit, "Too many tries. Wait a minute and try again."),
+            (.otpExpired, "That code is wrong or has expired. Check it, or go back to get a new code."),
+            (.validationFailed, "That phone number doesn't look right. Check the country and number, then try again."),
+            (.phoneExists, "This number is already used by another account."),
+            (.phoneProviderDisabled, "Signing up with a phone number isn't available right now. Please try again later."),
+            (.signupDisabled, "Signing up with a phone number isn't available right now. Please try again later."),
+            (.userBanned, "Your account is suspended.")
+        ]
     }
 
     /// The app's own server errors and older-style sign-in errors, matched by their text.

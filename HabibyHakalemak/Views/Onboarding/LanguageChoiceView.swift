@@ -43,10 +43,12 @@ struct LanguageChoiceView: View {
                     .environment(\.layoutDirection, .leftToRight)
             }
 
-            Text(verbatim: "تقدر تغيرها بعدين من الإعدادات · You can change it later in Settings")
-                .font(.footnote)
-                .foregroundStyle(Color.ink.opacity(0.55))
-                .multilineTextAlignment(.center)
+            VStack(spacing: 2) {
+                Text(verbatim: "تقدر تغيرها بعدين من السيتنجز")
+                Text(verbatim: "You can change it later in Settings")
+            }
+            .font(.footnote)
+            .foregroundStyle(Color.ink.opacity(0.55))
         }
         .foregroundStyle(Color.ink)
         .padding(.horizontal, 24)

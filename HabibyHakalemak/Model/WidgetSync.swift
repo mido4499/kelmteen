@@ -60,6 +60,7 @@ enum WidgetSync {
         let senderColor: String
         let sentAt: Date
         let expiresAt: Date
+        let senderID: String
     }
 
     static func publish(notes: [Note], friends: [Person], currentUser: Person?) {
@@ -74,7 +75,8 @@ enum WidgetSync {
                 senderInitials: sender.initials,
                 senderColor: sender.color.rawValue,
                 sentAt: note.sentAt,
-                expiresAt: note.expiresAt
+                expiresAt: note.expiresAt,
+                senderID: sender.id.uuidString
             )
         }
 

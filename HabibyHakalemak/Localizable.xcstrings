@@ -41,6 +41,22 @@
         }
       }
     },
+    "%@'s note to you: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "رسالة %1$@ ليك: %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@'s note to you: %2$@"
+          }
+        }
+      }
+    },
     "%lld/%lld" : {
       "localizations" : {
         "ar" : {
@@ -58,6 +74,7 @@
       }
     },
     "+20 100 123 4567" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -92,7 +109,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "زود %@"
+            "value" : "زوّد %@"
           }
         }
       }
@@ -112,7 +129,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "زود حد لاخواتك و حبايبك و تعرف تبعتله رسايل."
+            "value" : "زوّد حد لاخواتك و حبايبك و تعرف تبعتله رسايل."
           }
         }
       }
@@ -122,7 +139,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "زود حد لاخواتك و حبايبك"
+            "value" : "زوّد حد لاخواتك و حبايبك"
           }
         }
       }
@@ -132,7 +149,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "زود حد لاخواتك و حبايبك و هتوصله الرسالة على الهوم سكرين."
+            "value" : "زوّد حد لاخواتك و حبايبك و هتوصله الرسالة على الهوم سكرين."
           }
         }
       }
@@ -143,6 +160,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تعالى مع اخواتي و حبايبي على كلمتين ونبعت لبعض رسايل صغيرة 💌 %@"
+          }
+        }
+      }
+    },
+    "Add the Widget" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "حط الويدجيت على الهوم سكرين"
+          }
+        }
+      }
+    },
+    "Add Widget" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "إضافة أداة"
           }
         }
       }
@@ -212,7 +249,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "المتملكين"
+            "value" : "المتبلّكين"
           }
         }
       }
@@ -257,12 +294,42 @@
         }
       }
     },
+    "Choose" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اختار"
+          }
+        }
+      }
+    },
+    "Choose from Photos" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اختار من الصور"
+          }
+        }
+      }
+    },
     "Choose More Contacts" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "حط كونتاكتس زيادة"
+          }
+        }
+      }
+    },
+    "Choose your country" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اختار بلدك"
           }
         }
       }
@@ -363,12 +430,22 @@
         }
       }
     },
+    "Copy Email" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "انسخ الإيميل"
+          }
+        }
+      }
+    },
     "Couldn't Add Friend" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ماعرفناش نزوده لاخواتك و حبايبك"
+            "value" : "ماعرفناش نزوّده لاخواتك و حبايبك"
           }
         }
       }
@@ -379,6 +456,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ماعرفناش نبلوك %@"
+          }
+        }
+      }
+    },
+    "Couldn't Change Number" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ماعرفناش نغير الرقم"
           }
         }
       }
@@ -423,12 +510,32 @@
         }
       }
     },
+    "Country" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "البلد"
+          }
+        }
+      }
+    },
     "Create Account" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اعمل اكونت"
+            "value" : "اعمل اكّونت"
+          }
+        }
+      }
+    },
+    "Customize" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تخصيص"
           }
         }
       }
@@ -448,7 +555,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "امسح الاكاونت"
+            "value" : "امسح الاكّونت"
           }
         }
       }
@@ -458,7 +565,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نمسح الاكونت؟"
+            "value" : "نمسح الاكّونت؟"
           }
         }
       }
@@ -479,6 +586,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تمام"
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تحرير"
           }
         }
       }
@@ -513,12 +630,32 @@
         }
       }
     },
+    "Email us at %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ابعتلنا كلمتين على %@"
+          }
+        }
+      }
+    },
     "Enter the code" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اكتب الكود"
+          }
+        }
+      }
+    },
+    "Find Kelmteen, then tap Add Widget" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "دوس على كلمتين، بعدها إضافة أداة"
           }
         }
       }
@@ -564,6 +701,7 @@
       }
     },
     "Friends find you by your phone number." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -573,7 +711,18 @@
         }
       }
     },
+    "Friends find you by your phone number. We'll text a code to the new number to confirm it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اخواتك و حبايبك هيعرفوك من رقم تليفونك. هنبعت كود على الرقم الجديد عشان نتأكد منه."
+          }
+        }
+      }
+    },
     "General" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -658,7 +807,17 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ضيفه على كلمتين"
+            "value" : "ضيفهم على كلمتين"
+          }
+        }
+      }
+    },
+    "Just now" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "دلوقتي"
           }
         }
       }
@@ -669,6 +828,26 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "كلمتين"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اللغة"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "بعدين"
           }
         }
       }
@@ -713,12 +892,22 @@
         }
       }
     },
+    "Move and Scale" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "حرّك وظبّط الحجم"
+          }
+        }
+      }
+    },
     "My Account" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اكونتي"
+            "value" : "اكّونتي"
           }
         }
       }
@@ -783,6 +972,26 @@
         }
       }
     },
+    "Notes from friends show up right on your widget. Here's how to add it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رسايل اخواتك و حبايبك هتبان على الويدجيت بتاعك. دي الطريقة عشان تعرف تحطه على الهوم سكرين."
+          }
+        }
+      }
+    },
+    "Notes from friends will show up on it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "رسايل اخواتك و حبايبك هتظهر عليه."
+          }
+        }
+      }
+    },
     "Nothing from %@ yet today" : {
       "localizations" : {
         "ar" : {
@@ -829,6 +1038,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "افتح السيتنجز"
+          }
+        }
+      }
+    },
+    "Opens Settings, where you can change the app's language" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "بيفتح السيتنجز عشان تغير لغة التطبيق"
           }
         }
       }
@@ -883,6 +1102,16 @@
         }
       }
     },
+    "Put Kelmteen on your Home Screen" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "حط كلمتين على الهوم سكرين بتاعك"
+          }
+        }
+      }
+    },
     "Read the Terms" : {
       "localizations" : {
         "ar" : {
@@ -909,6 +1138,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "شيل من اخواتك و حبايبك"
+          }
+        }
+      }
+    },
+    "Remove Photo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "شيل الصورة"
           }
         }
       }
@@ -953,6 +1192,26 @@
         }
       }
     },
+    "Search countries" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "سيرش في البلاد"
+          }
+        }
+      }
+    },
+    "Search Widgets" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "البحث في الأدوات"
+          }
+        }
+      }
+    },
     "See which of your contacts are on Kelmteen. Numbers are hashed before they leave your phone, and your contacts are never stored." : {
       "localizations" : {
         "ar" : {
@@ -969,6 +1228,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ابعتهاله"
+          }
+        }
+      }
+    },
+    "Send Code" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ابعت الكود"
           }
         }
       }
@@ -1004,11 +1273,22 @@
       }
     },
     "Sent you something! Check your widget." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "بعتلك حاجة! بص على الويدجيت"
+          }
+        }
+      }
+    },
+    "Show me while I add it" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "وريني وأنا بضيفه"
           }
         }
       }
@@ -1039,6 +1319,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لوج آوت؟"
+          }
+        }
+      }
+    },
+    "Signing up with a phone number isn't available right now. Please try again later." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "التسجيل برقم التليفون مش متاح دلوقتي. جرب تاني كمان شوية بعد اذنك."
           }
         }
       }
@@ -1078,7 +1368,27 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "سبام أو فيك اكونت"
+            "value" : "سبام أو فيك اكّونت"
+          }
+        }
+      }
+    },
+    "Tap Done" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "دوس تم"
+          }
+        }
+      }
+    },
+    "Tap Edit, then Add Widget" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "دوس تحرير و بعدها إضافة أداة"
           }
         }
       }
@@ -1113,6 +1423,56 @@
         }
       }
     },
+    "That code is wrong or has expired. Check it, or go back to get a new code." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الكود ده غلط أو خلصان. اتأكد منه، أو ارجع واطلب كود جديد."
+          }
+        }
+      }
+    },
+    "That phone number doesn't look right. Check the country and number, then try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "رقم التليفون ده شكله مش مظبوط. اتأكد من البلد و الرقم و جرب تاني."
+          }
+        }
+      }
+    },
+    "That's it! Notes from friends show up here." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "بس كده! رسايل اخواتك و حبايبك هتبان هنا."
+          }
+        }
+      }
+    },
+    "The connection timed out. Check your internet connection and try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الاتصال طوّل أوي و فصل. شوف النت كده و جرب تاني."
+          }
+        }
+      }
+    },
+    "Then swipe up to go to your Home Screen. The video keeps playing." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "وبعدين سحبة لفوق توديك للشاشة الرئيسية، والفيديو هيفضل شغال."
+          }
+        }
+      }
+    },
     "Thinking of you" : {
       "localizations" : {
         "ar" : {
@@ -1143,12 +1503,22 @@
         }
       }
     },
+    "This number is already used by another account." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الرقم ده متسجل على اكاونت تاني."
+          }
+        }
+      }
+    },
     "This permanently deletes your account, friends, notes and photo. It can't be undone." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ده هيمسح الاكاونت اخواتك و حبايبك و كل الرسايل والصورة نهائيًا، ومفيش رجوع بعدها."
+            "value" : "ده هيمسح الاكّونت اخواتك و حبايبك و كل الرسايل والصورة نهائيًا، ومفيش رجوع بعدها."
           }
         }
       }
@@ -1163,6 +1533,16 @@
         }
       }
     },
+    "This photo couldn't be opened. Try a different one." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ماعرفناش نفتح الصورة دي. جرب صورة تانية."
+          }
+        }
+      }
+    },
     "This shows up on their widget with your notes." : {
       "localizations" : {
         "ar" : {
@@ -1173,12 +1553,60 @@
         }
       }
     },
+    "Too many codes were sent to this number. Wait a few minutes before asking for another one." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اتبعت أكواد كتير على الرقم ده. استنى كام دقيقة كده قبل ما تطلب كود تاني."
+          }
+        }
+      }
+    },
     "Too many tries. Wait a minute and try again." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "محاولات كتير. استنى دقيقة كده و جرب تاني."
+          }
+        }
+      }
+    },
+    "Touch and hold an empty spot" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "دوس دوسة طويلة على اي مكان فاضي"
+          }
+        }
+      }
+    },
+    "Touch and hold an empty spot on your Home Screen, tap Edit, then Add Widget. Find Kelmteen, tap Add Widget, then tap Done." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ندوس دوسة طويلة على مكان فاضي في الشاشة الرئيسية، وبعدين «تحرير»، وبعدين «إضافة أداة». ندوّر على كلمتين وندوس «إضافة أداة»، وبعدين ندوس «تم»."
+          }
+        }
+      }
+    },
+    "tutorial.systemDone" : {
+      "comment" : "iOS Home Screen's Done button, shown in the widget tutorial animation",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تم"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Done"
           }
         }
       }
@@ -1233,12 +1661,42 @@
         }
       }
     },
+    "Use a different number" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "استخدم رقم تاني"
+          }
+        }
+      }
+    },
     "Verify" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كونفيرم"
+            "value" : "تمام"
+          }
+        }
+      }
+    },
+    "Videos can't be used as a profile photo. Choose a photo instead." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "مينفعش تحط فيديو صورة للبروفايل. اختار صورة بدل الفيديو."
+          }
+        }
+      }
+    },
+    "We couldn't text a code to this number. Check that it's a mobile number that can receive texts, then try again. If it keeps happening, contact us." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ماعرفناش نبعت كود على الرقم ده. اتأكد إنه رقم موبايل بيستقبل SMS و جرب تاني. لو لسه فيه مشكلة، ابعتلنا كلمتين."
           }
         }
       }
@@ -1423,6 +1881,16 @@
         }
       }
     },
+    "You're offline. Check your internet connection and try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "النت فاصل عندك. شوف النت كده و جرب تاني."
+          }
+        }
+      }
+    },
     "You've sent a lot of reports today. Please try again tomorrow." : {
       "localizations" : {
         "ar" : {
@@ -1485,6 +1953,36 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Your note to %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "Your widget is ready!" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الويدجت بتاعك جاهز!"
+          }
+        }
+      }
+    },
+    "Zoom In" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "كبّر"
+          }
+        }
+      }
+    },
+    "Zoom Out" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "صغّر"
           }
         }
       }

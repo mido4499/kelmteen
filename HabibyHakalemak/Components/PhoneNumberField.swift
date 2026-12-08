@@ -13,9 +13,12 @@ import SwiftUI
 struct PhoneNumberField: View {
     @Binding var region: String
     @Binding var nationalNumber: String
+    /// Puts the cursor in the number field when it appears.
+    var focusesOnAppear = false
 
     @Environment(\.locale) private var locale
     @State private var isPickingCountry = false
+    @FocusState private var isFocused: Bool
 
     private var country: PhoneCountry? { PhoneCountry(region: region) }
 
@@ -34,7 +37,7 @@ struct PhoneNumberField: View {
                 }
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text(country.map { "\($0.name(in: locale)), +\($0.dialCode)" } ?? region))
+            .accessibilityLabel(Text(verbatim: country.map { "\($0.name(in: locale)), +\($0.dialCode)" } ?? region))
             .accessibilityHint(Text("Choose your country"))
 
             Rectangle()
@@ -46,8 +49,10 @@ struct PhoneNumberField: View {
             }
             .keyboardType(.phonePad)
             .textContentType(.telephoneNumber)
+            .focused($isFocused)
             .onChange(of: nationalNumber) { handleInput() }
         }
+        .onAppear { if focusesOnAppear { isFocused = true } }
         // Phone numbers always read left to right, even in Arabic.
         .environment(\.layoutDirection, .leftToRight)
         .sheet(isPresented: $isPickingCountry) {

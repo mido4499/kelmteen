@@ -42,8 +42,9 @@ final class TutorialPlayback: NSObject {
         controller.requiresLinearPlayback = true
         controller.delegate = self
         possibleObservation = controller.observe(\.isPictureInPicturePossible, options: [.initial, .new]) { [weak self] controller, _ in
+            guard let self else { return }
             let isPossible = controller.isPictureInPicturePossible
-            Task { @MainActor in self?.isPictureInPicturePossible = isPossible }
+            Task { @MainActor in self.isPictureInPicturePossible = isPossible }
         }
         pictureInPicture = controller
     }
@@ -68,7 +69,7 @@ final class TutorialPlayback: NSObject {
     }
 }
 
-extension TutorialPlayback: @preconcurrency AVPictureInPictureControllerDelegate {
+extension TutorialPlayback: AVPictureInPictureControllerDelegate {
     func pictureInPictureControllerDidStartPictureInPicture(_ controller: AVPictureInPictureController) {
         isPictureInPictureActive = true
     }

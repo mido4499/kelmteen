@@ -5,7 +5,8 @@
 
 import SwiftUI
 
-/// A friend's page showing their latest note (Figma screens 5 and 6).
+/// A friend's page: the chat with them, which holds the latest note each of you sent the
+/// other in the last 24 hours (Figma screens 5 and 6).
 struct FriendDetailView: View {
     let friendID: Person.ID
 
@@ -25,9 +26,7 @@ struct FriendDetailView: View {
     }
 
     private func content(for friend: Person) -> some View {
-        // Received notes only ever appear on the widget, so this page shows the note
-        // the current user sent, in the current user's color.
-        let sentNote = model.latestNote(to: friend)
+        let conversation = model.conversation(with: friend)
         let myColor = model.currentUser?.color.color ?? Color.sky
 
         return ScrollView {
@@ -36,37 +35,46 @@ struct FriendDetailView: View {
                     .font(.largeTitle)
                     .bold()
 
-                if model.hasNote(from: friend) {
-                    Label("Sent you something! Check your widget.", systemImage: "sparkles")
-                        .font(.footnote)
-                } else {
+                if !conversation.contains(where: { $0.senderID == friend.id }) {
                     Text("Nothing from \(friend.firstName) yet today")
                         .font(.footnote)
                 }
-
-                if let sentNote {
-                    NoteCard(
-                        color: myColor,
-                        footnote: sentNote.timeLeftDescription,
-                        sender: model.currentUser,
-                        senderLabel: "You"
-                    ) {
-                        Text(sentNote.text)
-                            .font(.note(for: sentNote.text))
-                            .noteTextDirection(sentNote.text)
-                    }
-                    // Keeps the card visible when both people share a color.
-                    .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.top, 14)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel("Your note to \(friend.firstName): \(sentNote.text)")
-                } else {
+                if !conversation.contains(where: { $0.senderID != friend.id }) {
                     Text("You haven't sent \(friend.firstName) a note today.")
                         .font(.footnote)
                         .foregroundStyle(Color.ink.opacity(0.6))
-                        .padding(.top, 14)
                 }
+
+                // In the order they were sent, like a chat: theirs on the leading side, yours
+                // on the trailing side, each in the sender's color.
+                VStack(spacing: 20) {
+                    ForEach(conversation) { note in
+                        let isMine = note.senderID != friend.id
+                        NoteCard(
+                            color: isMine ? myColor : friend.color.color,
+                            footnote: note.timeLeftDescription,
+                            sender: isMine ? model.currentUser : friend,
+                            senderLabel: isMine ? "You" : "\(friend.firstName)"
+                        ) {
+                            Text(note.text)
+                                .font(.note(for: note.text))
+                                .noteTextDirection(note.text)
+                        }
+                        // Keeps the card visible on the friend's color, and when both share a color.
+                        .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
+                        .frame(maxWidth: .infinity, alignment: isMine ? .trailing : .leading)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel(
+                            isMine
+                                ? "Your note to \(friend.firstName): \(note.text)"
+                                : "\(friend.firstName)'s note to you: \(note.text)"
+                        )
+                    }
+                }
+                .padding(.top, 14)
+                // Leaves room for the Write button.
+                .padding(.bottom, 96)
+                .animation(.default, value: conversation)
             }
             .foregroundStyle(Color.ink)
             .frame(maxWidth: .infinity, alignment: .leading)

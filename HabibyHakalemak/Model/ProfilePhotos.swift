@@ -5,23 +5,42 @@
 
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
+
+/// A picked photo's image data. Asking for an image (rather than any `Data`) makes Live
+/// Photos give their still photo instead of their video.
+struct PickedImageData: Transferable {
+    let data: Data
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(importedContentType: .image) { PickedImageData(data: $0) }
+    }
+}
 
 enum ProfilePhotoProcessing {
-    /// A square JPEG cropped from the center, small enough for avatars (roughly 20–40 KB).
-    static func avatarJPEG(from data: Data, side: CGFloat = 256) -> Data? {
+    /// Loads a picked photo, shrunk so the crop screen stays smooth (full-size photos can be
+    /// 48 megapixels). The result is always upright.
+    static func pickedImage(from data: Data, maxSide: CGFloat = 2048) async -> UIImage? {
         guard let image = UIImage(data: data), image.size.width > 0, image.size.height > 0 else { return nil }
-        let scale = max(side / image.size.width, side / image.size.height)
-        let drawSize = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let scale = min(1, maxSide / max(image.size.width, image.size.height))
+        let size = CGSize(width: (image.size.width * scale).rounded(), height: (image.size.height * scale).rounded())
+        return await image.byPreparingThumbnail(ofSize: size) ?? image
+    }
+
+    /// A square JPEG of `rect` (in the image's points), small enough for avatars (roughly 20–40 KB).
+    static func avatarJPEG(from image: UIImage, cropping rect: CGRect, side: CGFloat = 256) -> Data? {
+        guard rect.width > 0, rect.height > 0 else { return nil }
+        let scale = side / rect.width
 
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format)
         let square = renderer.image { _ in
             image.draw(in: CGRect(
-                x: (side - drawSize.width) / 2,
-                y: (side - drawSize.height) / 2,
-                width: drawSize.width,
-                height: drawSize.height
+                x: -rect.minX * scale,
+                y: -rect.minY * scale,
+                width: image.size.width * scale,
+                height: image.size.height * scale
             ))
         }
         return square.jpegData(compressionQuality: 0.8)

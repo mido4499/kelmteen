@@ -41,6 +41,8 @@ struct PhotoCropView: View {
                         height: image.size.height * baseScale * zoom
                     )
                     .offset(offset)
+                    // The photo is usually bigger than the screen; this keeps the layout screen-sized.
+                    .frame(width: proxy.size.width, height: proxy.size.height)
 
                 // Dims everything outside the circle.
                 Path { path in
@@ -111,7 +113,11 @@ struct PhotoCropView: View {
             .environment(\.layoutDirection, .leftToRight)
         }
         .background(.black)
-        .accessibilityAction(named: "Zoom In") { zoom = min(zoom * 1.5, maximumZoom); zoomAtGestureStart = zoom }
+        // Pinching isn't available to everyone, e.g. with VoiceOver.
+        .accessibilityAction(named: "Zoom In") {
+            zoom = min(zoom * 1.5, maximumZoom)
+            zoomAtGestureStart = zoom
+        }
         .accessibilityAction(named: "Zoom Out") {
             zoom = max(zoom / 1.5, 1)
             zoomAtGestureStart = zoom
@@ -152,5 +158,11 @@ struct PhotoCropView: View {
 }
 
 #Preview {
-    PhotoCropView(image: UIImage(systemName: "person.crop.square.fill")!) { _ in }
+    let sample = UIGraphicsImageRenderer(size: CGSize(width: 400, height: 300)).image { context in
+        UIColor.systemTeal.setFill()
+        context.fill(CGRect(x: 0, y: 0, width: 400, height: 300))
+        UIColor.systemPink.setFill()
+        context.cgContext.fillEllipse(in: CGRect(x: 150, y: 100, width: 100, height: 100))
+    }
+    return PhotoCropView(image: sample) { _ in }
 }

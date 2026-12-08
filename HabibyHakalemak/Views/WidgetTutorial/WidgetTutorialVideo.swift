@@ -13,7 +13,7 @@ enum WidgetTutorialVideo {
     private static let framesPerSecond: Int32 = 24
     private static let scale: CGFloat = 2
     /// Bump when the scene changes so old cached videos aren't reused.
-    private static let version = 1
+    private static let version = 2
 
     static func make(
         wallpaper: PaletteColor,
@@ -23,7 +23,7 @@ enum WidgetTutorialVideo {
         let language = locale.language.languageCode?.identifier ?? "en"
         let name = "widget-tutorial-v\(version)-\(language)-\(wallpaper.rawValue).mp4"
         let cache = URL.cachesDirectory.appending(path: name)
-        if FileManager.default.fileExists(atPath: cache.path()) { return cache }
+        if FileManager.default.fileExists(atPath: cache.path(percentEncoded: false)) { return cache }
 
         let width = Int(WidgetTutorialScene.size.width * scale)
         let height = Int(WidgetTutorialScene.size.height * scale)

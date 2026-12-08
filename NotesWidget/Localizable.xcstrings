@@ -27,6 +27,26 @@
         }
       }
     },
+    "More notes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "فيه رسايل تانية"
+          }
+        }
+      }
+    },
+    "Next note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الرسالة اللي بعدها"
+          }
+        }
+      }
+    },
     "No notes yet" : {
       "localizations" : {
         "ar" : {
@@ -63,6 +83,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "رسايل صحابك هتظهر هنا."
+          }
+        }
+      }
+    },
+    "Show Next Note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "وريني الرسالة اللي بعدها"
           }
         }
       }

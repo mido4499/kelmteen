@@ -11,6 +11,9 @@ import SwiftUI
 struct ContentView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
+    /// Set from the app's chosen language at the root (see KelmteenApp).
+    @Environment(\.locale) private var locale
+    @AppStorage(AppLanguage.chosenKey, store: AppLanguage.store) private var hasChosenLanguage = false
 
     var body: some View {
         @Bindable var model = model
@@ -21,10 +24,16 @@ struct ContentView: View {
                 SuspendedView()
             } else if model.isSignedIn {
                 MainTabView()
+                    // People who signed in before the language screen existed keep their language.
+                    .onAppear { hasChosenLanguage = true }
+            } else if !hasChosenLanguage {
+                LanguageChoiceView()
             } else {
                 OnboardingView()
             }
         }
+        // The screens after the first-launch language choice are created fresh in its direction.
+        .id(locale.identifier)
         .animation(.default, value: model.isSignedIn)
         .task { await model.restoreSession() }
         // Pick up notes and friend changes that happened while the app was in the background.
@@ -35,7 +44,12 @@ struct ContentView: View {
         }
         // Invite links (https://kelmteen.ahmedshaheen.com/i/<code>) can arrive either way
         // depending on how the app was opened; the model ignores duplicates.
-        .onOpenURL { model.handleInviteLink($0) }
+        .onOpenURL { url in
+            // Notes tapped on the widget open Write; everything else is an invite link.
+            if !model.handleWidgetLink(url) {
+                model.handleInviteLink(url)
+            }
+        }
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
             if let url = activity.webpageURL {
                 model.handleInviteLink(url)

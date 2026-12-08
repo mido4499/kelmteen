@@ -51,7 +51,7 @@ struct WidgetTutorialScene: View {
         .clipped()
         // Fade in and out so the loop restarts smoothly.
         .opacity(min(ramp(0, 0.3), 1 - ramp(Self.duration - 0.5, Self.duration)))
-        .background(Color.black)
+        .background(Color.lightBackground)
     }
 
     // MARK: Home Screen
@@ -125,7 +125,9 @@ struct WidgetTutorialScene: View {
                 .padding(.vertical, 6)
                 .background(.white.opacity(0.85), in: .capsule)
                 .position(x: 36, y: 30)
-            Text("Done")
+            // Imitates iOS's own Done button, so it uses iOS's wording rather than the app's "Done".
+            Text(LocalizedStringResource("tutorial.systemDone", defaultValue: "Done",
+                                         comment: "iOS Home Screen's Done button, shown in the widget tutorial animation"))
                 .font(.system(size: 13, weight: .semibold))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
@@ -259,15 +261,17 @@ struct WidgetTutorialScene: View {
             .frame(maxWidth: 240)
             .background(.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
-            .position(x: Self.size.width / 2, y: 372)
-            // Hidden while the gallery sheet covers the bottom of the screen.
-            .opacity(time >= Moment.gallery && time < Moment.placed + 0.3 ? 0 : 1)
+            // Moves above the widget gallery while it covers the bottom of the screen.
+            .position(x: Self.size.width / 2, y: isGalleryShown ? 112 : 372)
     }
+
+    private var isGalleryShown: Bool { time >= Moment.gallery && time < Moment.placed + 0.3 }
 
     private var captionText: LocalizedStringKey {
         switch time {
         case ..<Moment.tapEdit: "Touch and hold an empty spot"
         case ..<Moment.gallery: "Tap Edit, then Add Widget"
+        case ..<(Moment.placed + 0.3): "Find Kelmteen, then tap Add Widget"
         case ..<Moment.tapDone: "Tap Done"
         default: "That's it! Notes from friends show up here."
         }
@@ -286,7 +290,7 @@ struct WidgetTutorialScene: View {
         (Moment.gallery + 0.6, CGPoint(x: 140, y: 300)),
         (Moment.tapKelmteen, CGPoint(x: 70, y: 237)),
         (Moment.detail + 0.6, CGPoint(x: 150, y: 330)),
-        (Moment.tapAddWidget, CGPoint(x: 135, y: 428)),
+        (Moment.tapAddWidget, CGPoint(x: 135, y: 392)),
         (Moment.placed + 0.6, CGPoint(x: 180, y: 300)),
         (Moment.tapDone, CGPoint(x: 230, y: 30)),
         (Moment.finished + 0.8, CGPoint(x: 210, y: 90))

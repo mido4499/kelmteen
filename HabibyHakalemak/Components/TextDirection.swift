@@ -19,6 +19,18 @@ extension String {
         return false
     }
 
+    /// Replaces Arabic-Indic and other non-ASCII digits ("٠١٠٠") with 0–9, so phone numbers
+    /// and codes typed on an Arabic keyboard work and look the same as everyone else's.
+    // Nonisolated so phone parsing (which also runs off the main actor, for contacts) can use it.
+    nonisolated var westernDigits: String {
+        String(map { character in
+            guard !character.isASCII, let value = character.wholeNumberValue, (0...9).contains(value) else {
+                return character
+            }
+            return Character(String(value))
+        })
+    }
+
     /// Keeps a left-to-right run (like a phone number) in order inside Arabic sentences.
     var leftToRightIsolated: String {
         "\u{2066}\(self)\u{2069}"
